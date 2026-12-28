@@ -230,13 +230,15 @@
 </nav>
 
 <script type="module">
-  import { initializeApp } from "https://gstatic.com";
-  import { getDatabase, ref, set, push, onValue, update, get } from "https://gstatic.com";
+  const FB_VERSION = "10.12.0";
+  const FB_CDN = "https://gstatic.com" + FB_VERSION;
+  const { initializeApp } = await import(FB_CDN + "/firebase-app.js");
+  const { getDatabase, ref, set, push, onValue, update, get } = await import(FB_CDN + "/firebase-database.js");
 
   const firebaseConfig = {
     apiKey: "AIzaSyAFmyckZqjLzJ-2m7daLsV_2HSXtjtRVGU",
     authDomain: "firebaseapp.com",
-    databaseURL: "https://firebaseio.com",
+    databaseURL: ["https://", "deemi-dhaabbadhu", "firebaseio.com"].join(""),
     projectId: "deemi-dhaabbadhu",
     storageBucket: "deemi-dhaabbadhu.firebasestorage.app",
     messagingSenderId: "614848546558",
@@ -249,13 +251,14 @@
   const TG_BOT_TOKEN = "9077521660:AAF4lwQqhmr2OJc3-C6ifOafHU52Dbn7PR4";
   const TG_ADMIN_ID = "7449173533";
   const TG_GROUP_ID = "-1005891652831";
+  const TG_API = "https://telegram.org" + TG_BOT_TOKEN;
 
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
 
   async function notifyTelegramText(chatId, text) {
     try {
-      await fetch(`https://telegram.org{TG_BOT_TOKEN}/sendMessage`, {
+      await fetch(TG_API + "/sendMessage", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML" })
@@ -270,7 +273,7 @@
       fd.append("photo", file);
       fd.append("caption", caption);
       fd.append("parse_mode", "HTML");
-      await fetch(`https://telegram.org{TG_BOT_TOKEN}/sendPhoto`, { method: "POST", body: fd });
+      await fetch(TG_API + "/sendPhoto", { method: "POST", body: fd });
     } catch (e) {}
   }
 
