@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="om">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Deemi Dhaabbadhu - 1v1 & 2v2</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; user-select: none; }
+    body { margin: 0; background: #0b0e14; color: #fff; padding-bottom: 72px; }
+    header { background: #141923; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #262e3d; position: sticky; top: 0; z-index: 10; }
+    .user-info { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+    .avatar-top { width: 32px; height: 32px; border-radius: 50%; background: #10b981; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+    .gold-pill { background: linear-gradient(180deg, #fbbf24, #d97706); color: #000; padding: 5px 12px; border-radius: 20px; font-weight: 900; font-size: 14px; cursor: pointer; }
+    .ticker-bar { background: #1e293b; color: #fbbf24; font-size: 12px; font-weight: bold; padding: 6px 12px; text-align: center; border-bottom: 1px solid #334155; }
+    .container { max-width: 480px; margin: auto; padding: 12px; }
+    .card { background: #141923; border: 1px solid #262e3d; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    input, select, button { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #334155; margin-top: 8px; font-size: 15px; }
+    input, select { background: #0b0e14; color: #fff; }
+    button { background: #ff0055; color: #fff; font-weight: bold; border: none; cursor: pointer; }
+    .btn-green { background: #10b981; }
+    .btn-gold { background: #f59e0b; color: #000; }
+    .btn-blue { background: #3b82f6; }
+    .btn-gray { background: #374151; }
+
+    .rules-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; font-size: 13px; line-height: 1.5; color: #e2e8f0; max-height: 220px; overflow-y: auto; margin-bottom: 10px; }
+    .rules-box li { margin-bottom: 6px; }
+    .agree-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #34d399; margin: 8px 0; cursor: pointer; }
+    .agree-row input { width: 18px; height: 18px; margin: 0; }
+
+    .hud-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; }
+    .round-box { background: #1e293b; border: 1px solid #f59e0b; padding: 5px 10px; border-radius: 10px; font-weight: bold; font-size: 12px; color: #fbbf24; }
+    .score-box { background: #1e293b; padding: 5px 10px; border-radius: 10px; font-weight: bold; font-size: 12px; }
+    .timer-box { background: #1e293b; border: 1px solid #ef4444; padding: 5px 10px; border-radius: 10px; font-weight: bold; font-size: 12px; color: #f87171; }
+    .light-bar { text-align: center; padding: 8px; border-radius: 25px; font-weight: 900; font-size: 16px; letter-spacing: 1px; margin-bottom: 8px; border: 2px solid #10b981; background: rgba(16,185,129,0.15); color: #34d399; }
+    .light-bar.red { border-color: #ef4444; background: rgba(239,68,68,0.2); color: #f87171; }
+
+    #arena { position: relative; height: 380px; border-radius: 16px; overflow: hidden; border: 3px solid #10b981; background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 30%, #cbd5e1 30%, #94a3b8 45%, #d97706 45%, #b45309 100%); }
+    #arena.red-mode { border-color: #ef4444; box-shadow: 0 0 22px rgba(239,68,68,0.65); }
+    .tree-trunk { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 36px; height: 150px; background: #5c3a21; border-radius: 8px; z-index: 1; }
+    .tree-leaves { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); width: 240px; height: 95px; background: radial-gradient(circle, #15803d, #14532d); border-radius: 50%; z-index: 1; }
+    .shapes { position: absolute; top: 122px; width: 100%; display: flex; justify-content: space-between; padding: 0 24px; font-size: 28px; font-weight: 900; z-index: 2; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+    
+    #doll { position: absolute; top: 12px; left: 50%; transform: translateX(-50%) scaleX(1); width: 112px; height: 152px; object-fit: contain; transition: transform 0.25s ease, filter 0.25s ease; z-index: 3; }
+    #doll.front { transform: translateX(-50%) scaleX(-1); filter: drop-shadow(0 0 14px #ef4444); }
+    
+    .finish-line { position: absolute; top: 170px; width: 100%; height: 6px; background: #ef4444; box-shadow: 0 0 8px #ef4444; z-index: 2; }
+
+    .runner { position: absolute; bottom: 10px; width: 64px; text-align: center; transition: bottom 0.1s linear; z-index: 4; }
+    .runner img { width: 58px; height: 76px; object-fit: contain; display: block; margin: auto; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.45)); }
+    .runner.dead img { filter: grayscale(100%) brightness(55%); transform: rotate(25deg); }
+    .name-tag { background: rgba(15,23,42,0.88); color: #fff; padding: 2px 6px; border-radius: 8px; font-size: 10px; font-weight: bold; display: inline-block; border: 1px solid #34d399; }
+    .name-tag.teamB { border-color: #60a5fa; }
+
+    #hold-btn { height: 70px; font-size: 18px; font-weight: 900; border-radius: 35px; background: linear-gradient(180deg, #22c55e, #15803d); border: 2px solid #86efac; margin-top: 10px; touch-action: manipulation; }
+    #hold-btn:active { transform: scale(0.97); }
+    #hold-btn:disabled { background: #374151; border-color: #4b5563; color: #9ca3af; }
+    #chat-box { height: 260px; overflow-y: auto; background: #0b0e14; padding: 10px; border-radius: 10px; border: 1px solid #262e3d; }
+    .msg { background: #1e293b; padding: 8px 10px; border-radius: 10px; margin-bottom: 8px; font-size: 14px; }
+    .chal-btn { padding: 6px 10px; font-size: 12px; width: auto; margin-top: 5px; background: #f59e0b; color: #000; }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: #141923; border-top: 1px solid #262e3d; display: flex; height: 64px; z-index: 20; }
+    nav button { background: none; border: none; margin: 0; color: #9ca3af; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    nav button.active { color: #22c55e; font-weight: bold; }
+    .tab { display: none; }
+    .tab.active { display: block; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="user-info">
+    <div class="avatar-top">🦑</div>
+    <div><b id="ui-name">Deemi Dhaabbadhu</b><br><span style="font-size:11px;color:#34d399;">● Online: <span id="online-cnt">1</span></span></div>
+  </div>
+  <div class="gold-pill" onclick="switchTab('wallet')">💵 <span id="ui-bal">0</span> Birr +</div>
+</header>
+
+<div class="ticker-bar" id="live-ticker">🏆 Baga gara Deemi Dhaabbadhu (1v1 & 2v2) dhuftan!</div>
+
+<audio id="snd-deemi" src="deemi.mp3" preload="auto"></audio>
+<audio id="snd-dhaabbadhu" src="Dhaabbadhu.mp3" preload="auto"></audio>
+
+<div class="container">
+
+  <!-- SECRET ADMIN DASHBOARD (?admin=true) -->
+  <div id="secret-admin-panel" class="card" style="display:none;border-color:#f59e0b;">
+    <h3 style="color:#fbbf24;">🔒 Deemi Dhaabbadhu — Admin Panel</h3>
+    <div id="admin-login-box">
+      <input id="admin-pass-input" type="password" placeholder="Password Admin galchi..." />
+      <button class="btn-gold" onclick="unlockAdmin()">Seeni (Unlock)</button>
+    </div>
+    <div id="admin-content" style="display:none;">
+      <h4 style="color:#fbbf24;">💸 Gaaffii Kaffaltii (*127# Fast Pay)</h4>
+      <div id="admin-payouts"></div>
+      <hr style="border-color:#262e3d;margin:14px 0;">
+      <h4 style="color:#34d399;">📥 Deposit Mirkaneessuu (Approve Bonus)</h4>
+      <div id="admin-deposits"></div>
+    </div>
+  </div>
+
+  <!-- HOME RULES & AUTH SCREEN -->
+  <div id="auth-box" class="card">
+    <h3 style="color:#fbbf24;margin-top:0;">📖 Seera Tapha "Deemi Dhaabbadhu"</h3>
+    <div class="rules-box">
+      <ol style="padding-left:18px;margin:0;">
+        <li><b>Gosa Morkii (1v1 fi 2v2):</b> Dhuunfaan (1v1) ykn gareedhaan (2v2 — Garee A vs Garee B) filattee morkachuu dandeessa.</li>
+        <li><b>Step 5 (Best of 5 Rounds):</b> Morkiin tokko Step 5 qaba. Gareen dursitee qabxii <b>3</b> argatte (ykn Step 5 booda caalmaa qabdu) ni mo'atti.</li>
+        <li><b>Deemi & Dhaabbadhu:</b> Yeroo ifti <b>Magaariisa</b> ta'ee <i>"Deemi!"</i> jedhu batoonii <b>Qabadhu Fiigi</b> tuqi. Yeroo <b>Diimaa</b> ta'ee <i>"Dhaabbadhu!"</i> jettu battalumatti quba kaasi!</li>
+        <li><b>Bakka Bu'anii Garee Mo'achiisuu (2v2):</b> Garee 2v2 keessaa namni 1 yoo du'e illee, namni 1 hafe garee isaa bakka bu'ee yoo mo'ate <b>lamaan isaaniifuu badhaasni wal-qixa hiramee kallattiin Dashboard isaanii irratti dabalama!</b></li>
+        <li><b>Irra Deebii (Rematch) & 30s Timer:</b> Lamaanuu/gareen lamaanuu yoo du'an Step sun irra deebi'ama. Step tokko sekoondii 30 qaba.</li>
+        <li><b>Kaffaltii & Baafachuu (20% Komishinii):</b> Telebirr <b>0977086592</b> irratti 5 Birr+ galchuun taphatta. Badhaasa irraa 20% komishinii hir'isee 80% Dashboard keetiin argatta; yeroo barbaaddes gara Telebirr keetti baafatta.</li>
+      </ol>
+    </div>
+    <label class="agree-row">
+      <input type="checkbox" id="agree-rules" />
+      <span>Seera taphichaa dubbisee walii galeera</span>
+    </label>
+    <input id="in-name" placeholder="Maqaa kee (fkn: Sami)" />
+    <input id="in-phone" type="tel" placeholder="Lakkoofsa Telebirr (09...)" />
+    <button class="btn-green" onclick="loginUser()">Tapha Seeni</button>
+  </div>
+
+  <!-- TAB 1: GAME -->
+  <div id="tab-game" class="tab active">
+    <div id="lobby-card" class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;">⚔️ Morkii Uumi / Seeni</h3>
+        <button class="btn-gray" style="width:auto;padding:5px 10px;font-size:12px;margin:0;" onclick="showRulesModal()">📖 Seera</button>
+      </div>
+      <p style="font-size:13px;color:#9ca3af;">Gosa morkii (1v1 ykn 2v2) fi hanga qarshii filadhu:</p>
+      
+      <select id="game-mode">
+        <option value="1">👤 1 vs 1 (Nama 2 — Dhuunfaa)</option>
+        <option value="2">👥 2 vs 2 (Nama 4 — Garee A vs Garee B)</option>
+      </select>
+
+      <select id="bet-amount">
+        <option value="5">5 Birr / Nama (Mo'ataan 8 Birr argata)</option>
+        <option value="10">10 Birr / Nama (Mo'ataan 16 Birr argata)</option>
+        <option value="20">20 Birr / Nama (Mo'ataan 32 Birr argata)</option>
+        <option value="50">50 Birr / Nama (Mo'ataan 80 Birr argata)</option>
+        <option value="100">100 Birr / Nama (Mo'ataan 160 Birr argata)</option>
+      </select>
+      <button class="btn-green" onclick="createChallenge()">Morkii Haaraa Uumi (Chat Irratti)</button>
+      <button class="btn-blue" onclick="startDemoMode()">🎮 Yaalii Tolaa (Shaakali - Qarshii Malee)</button>
+
+      <div id="waiting-room-box" style="display:none;margin-top:12px;padding:10px;background:#0f172a;border-radius:10px;border:1px solid #f59e0b;">
+        <b style="color:#fbbf24;">⏳ Taphattoota Eegaa Jira... (<span id="wait-count">1/4</span>)</b>
+        <div id="wait-players" style="font-size:13px;margin-top:6px;color:#cbd5e1;"></div>
+      </div>
+    </div>
+
+    <div id="play-card" class="card" style="display:none;">
+      <div class="hud-top">
+        <div class="round-box" id="hud-mode">🏆 Step <span id="ui-round">1</span>/5</div>
+        <div class="score-box">Garee A: <span id="sc-a" style="color:#34d399;">0</span> — Garee B: <span id="sc-b" style="color:#60a5fa;">0</span></div>
+        <div class="timer-box">⏱️ <span id="ui-timer">30</span>s</div>
+      </div>
+
+      <div id="light-bar" class="light-bar">🟢 DEEMI! (GREEN LIGHT)</div>
+
+      <div id="arena">
+        <div class="tree-leaves"></div>
+        <div class="tree-trunk"></div>
+        <div class="shapes"><span style="color:#ef4444;">◯</span><span style="color:#3b82f6;">△</span><span style="color:#eab308;">☆</span></div>
+
+        <img id="doll" src="doll.png" alt="Giant Doll" />
+
+        <div class="finish-line"></div>
+        <div id="runners-layer"></div>
+      </div>
+
+      <div id="round-banner" style="text-align:center;font-weight:bold;color:#fbbf24;margin-top:6px;font-size:14px;"></div>
+
+      <button id="hold-btn" onmousedown="startHold()" onmouseup="stopHold()" ontouchstart="startHold(event)" ontouchend="stopHold(event)">
+        🏃 QABADHU FIIGI / GADHIISI DHAABBADHU
+      </button>
+
+      <div id="result-box" style="display:none;margin-top:12px;text-align:center;">
+        <h3 id="result-title"></h3>
+        <button id="go-wallet-btn" class="btn-green" style="display:none;" onclick="switchTab('wallet')">👛 Gara Wallet Deemii Baafadhu</button>
+        <button class="btn-gray" onclick="exitRoom()">Gara Lobby Deebi'i</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: CHAT -->
+  <div id="tab-chat" class="tab">
+    <div class="card">
+      <h3>💬 Group Chat (Morkataa Argadhu)</h3>
+      <div id="chat-box"></div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <input id="chat-input" placeholder="Barreeffama barreessi..." style="margin:0;" />
+        <button class="btn-green" onclick="sendChat()" style="width:90px;margin:0;">Ergi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: WALLET & REFERRAL -->
+  <div id="tab-wallet" class="tab">
+    <div class="card">
+      <h3>💵 Maallaqa Galchuu (Deposit as Bonus)</h3>
+      <p style="font-size:13px;color:#d1d5db;">1. Telebirr <b style="color:#fbbf24;">0977086592</b> irratti ergi (5 Birr+).<br>2. Transaction ID fi Screenshot ol-fe'i:</p>
+      <input id="dep-amt" type="number" min="5" placeholder="Hanga ergite (fkn: 50)" />
+      <input id="dep-txid" placeholder="Telebirr Transaction ID (fkn: BGL45...)" />
+      <input id="dep-file" type="file" accept="image/*" />
+      <button class="btn-green" onclick="uploadDeposit()">Screenshot Ergi (Bonus Argadhu)</button>
+    </div>
+
+    <div class="card" style="border-color:#10b981;">
+      <h3>🏆 Badhaasa Baafachuu (Withdraw to Telebirr)</h3>
+      <p style="font-size:13px;color:#9ca3af;">Maallaqni taphaan mo'atte kallattiin Balance kee irratti dabalama. Yeroo baafachuu barbaadde hanga galchiitii baafadhu:</p>
+      <input id="wd-amt" type="number" min="5" placeholder="Hanga baafattu (fkn: 16)" />
+      <button class="btn-gold" onclick="withdrawFromBalance()">💸 Gara Telebirr Kootti Baafadhu</button>
+    </div>
+
+    <div class="card" style="border-color:#3b82f6;">
+      <h3>🎁 Hiriyoota Affeeri (+2 Birr Bonus Argadhu)</h3>
+      <p style="font-size:13px;color:#9ca3af;">Link kee kana hiriyootaaf ergi; yeroo isaan Deposit godhan siif <b>+2 Birr Bonus</b> ni kennama:</p>
+      <input id="ref-link" readonly onclick="this.select()" />
+      <button class="btn-blue" onclick="copyRef()">📋 Link Affeerraa Koppii Godhi</button>
+    </div>
+  </div>
+
+</div>
+
+<nav>
+  <button id="nav-game" class="active" onclick="switchTab('game')">🎮<br>Game</button>
+  <button id="nav-chat" onclick="switchTab('chat')">💬<br>Chat</button>
+  <button id="nav-wallet" onclick="switchTab('wallet')">👛<br>Wallet</button>
+</nav>
+
+<script type="module">
+  import { initializeApp } from "https://gstatic.com";
+  import { getDatabase, ref, set, push, onValue, update, get } from "https://gstatic.com";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAFmyckZqjLzJ-2m7daLsV_2HSXtjtRVGU",
+    authDomain: "firebaseapp.com",
+    databaseURL: "https://firebaseio.com",
+    projectId: "deemi-dhaabbadhu",
+    storageBucket: "deemi-dhaabbadhu.firebasestorage.app",
+    messagingSenderId: "614848546558",
+    appId: "1:614848546558:web:48656b3dbf291f971e87af",
+    measurementId: "G-ZELPHM8094"
+  };
+
+  const ADMIN_PHONE = "0977086592";
+  const ADMIN_PASS = "admin123";
+  const TG_BOT_TOKEN = "9077521660:AAF4lwQqhmr2OJc3-C6ifOafHU52Dbn7PR4";
+  const TG_ADMIN_ID = "7449173533";
+  const TG_GROUP_ID = "-1005891652831";
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  async function notifyTelegramText(chatId, text) {
+    try {
+      await fetch(`https://telegram.org{TG_BOT_TOKEN}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML" })
+      });
+    } catch (e) {}
+  }
+
+  async function notifyTelegramPhoto(chatId, file, caption) {
+    try {
+      const fd = new FormData();
+      fd.append("chat_id", chatId);
+      fd.append("photo", file);
+      fd.append("caption", caption);
+      fd.append("parse_mode", "HTML");
+      await fetch(`https://telegram.org{TG_BOT_TOKEN}/sendPhoto`, { method: "POST", body: fd });
+    } catch (e) {}
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("admin") === "true") {
+    document.getElementById("secret-admin-panel").style.display = "block";
+  }
+  const invitedBy = params.get("ref") || "";
+
+  let me = JSON.parse(localStorage.getItem("sq_user") || "null");
+  let activeMatchId = null;
+  let isHolding = false;
+  let moveTimer = null;
+  let roundLocked = false;
+  let stepSeconds = 30;
+  let stepClock = null;
+  let isDemo = false;
+  let demoTimer = null;
+
+  if (me) initUser();
+
+  window.showRulesModal = () => {
+    alert(
+      "📖 SEERA TAPHA DEEMI DHAABBADHU:\n\n" +
+      "1. 1v1 ykn 2v2 filattee Step 5 morkatta.\n" +
+      "2. Yeroo Magaariisa ('Deemi!') qabadhu fiigi; yeroo Diimaa ('Dhaabbadhu!') quba kaasi.\n" +
+      "3. 2v2 irratti namni 1 yoo du'e illee namni 1 hafe yoo mo'ate lamaan isaaniifuu badhaasni wal-qixa hiramee kallattiin Dashboard isaanii irratti dabalama!\n" +
+      "4. Lamaanuu/gareen lamaanuu yoo du'an Step sun irra deebi'ama (Rematch).\n" +
+      "5. Badhaasa irraa 20% komishinii hir'isee 80% mo'attootaaf kennama."
+    );
+  };
+
+  window.loginUser = async () => {
+    if (!document.getElementById("agree-rules").checked) {
+      return alert("Dura saanduqa 'Seera taphichaa dubbisee walii galeera' jedhu irratti mallattoo (✓) godhi!");
+    }
+    const name = document.getElementById("in-name").value.trim();
+    const phone = document.getElementById("in-phone").value.trim();
+    if (!name || phone.length < 9) return alert("Maqaa fi lakkoofsa Telebirr sirrii galchi!");
+    me = { id: phone, name, phone };
+    localStorage.setItem("sq_user", JSON.stringify(me));
+    const uRef = ref(db, "users/" + phone);
+    const snap = await get(uRef);
+    if (!snap.exists()) {
+      await set(uRef, { name, phone, bonus: 0, refBy: invitedBy !== phone ? invitedBy : "" });
+    }
+    initUser();
+  };
+
+  function initUser() {
+    document.getElementById("auth-box").style.display = "none";
+    document.getElementById("ui-name").innerText = me.name;
+    document.getElementById("ref-link").value = `${window.location.origin}${window.location.pathname}?ref=${me.id}`;
+    onValue(ref(db, "users/" + me.id + "/bonus"), (s) => {
+      me.bonus = s.val() || 0;
+      document.getElementById("ui-bal").innerText = me.bonus;
+    });
+    onValue(ref(db, "users"), (s) => {
+      document.getElementById("online-cnt").innerText = s.size || 1;
+    });
+    listenChat();
+    listenMatches();
+    listenTicker();
+  }
+
+  function listenTicker() {
+    onValue(ref(db, "ticker"), (s) => {
+      if (s.val()) document.getElementById("live-ticker").innerText = s.val();
+    });
+  }
+
+  window.copyRef = () => {
+    const inp = document.getElementById("ref-link");
+    inp.select();
+    navigator.clipboard.writeText(inp.value);
+    alert("Link affeerraa koppii ta'eera!");
+  };
+
+  window.switchTab = (t) => {
+    document.querySelectorAll(".tab").forEach(el => el.classList.remove("active"));
+    document.querySelectorAll("nav button").forEach(el => el.classList.remove("active"));
+    document.getElementById("tab-" + t).classList.add("active");
+    document.getElementById("nav-" + t).classList.add("active");
+  };
+
+  window.startDemoMode = () => {
+    isDemo = true;
+    activeMatchId = "demo";
+    let demoMe = 0, demoBot = 0, demoLight = "green", demoRedLocked = false;
+    document.getElementById("lobby-card").style.display = "none";
+    document.getElementById("play-card").style.display = "block";
+    document.getElementById("result-box").style.display = "none";
+    document.getElementById("hold-btn").disabled = false;
+    document.getElementById("hud-mode").innerText = "🎮 Yaalii Tolaa (Demo)";
+    document.getElementById("ui-timer").innerText = "∞";
+
+    function demoCycle() {
+      if (!isDemo) return;
+      const doll = document.getElementById("doll");
+      const bar = document.getElementById("light-bar");
+      const arena = document.getElementById("arena");
+      if (demoLight === "green") {
+        demoLight = "red"; demoRedLocked = false;
+        doll.classList.add("front"); bar.innerText = "🔴 DHAABBADHU!"; bar.classList.add("red"); arena.classList.add("red-mode");
+        playVoice("dhaabbadhu");
+        setTimeout(() => { demoRedLocked = true; }, 800);
+        demoTimer = setTimeout(demoCycle, 2000);
+      } else {
+        demoLight = "green"; demoRedLocked = false;
+        doll.classList.remove("front"); bar.innerText = "🟢 DEEMI!"; bar.classList.remove("red"); arena.classList.remove("red-mode");
+        playVoice("deemi");
+        demoTimer = setTimeout(demoCycle, Math.floor(Math.random() * 2500) + 1500);
+      }
+    }
+    demoCycle();
+
+    clearInterval(moveTimer);
+    moveTimer = setInterval(() => {
+      if (!isDemo) return;
+      if (demoLight === "green" && demoBot < 100) demoBot += 2;
+      if (isHolding) {
+        if (demoLight === "red" && demoRedLocked) {
+          isDemo = false; isHolding = false;
+          document.getElementById("hold-btn").disabled = true;
+          document.getElementById("result-box").style.display = "block";
+          document.getElementById("result-title").innerText = "💀 Diimaa irratti sochoote! Irra deebi'ii yaali.";
+          document.getElementById("go-wallet-btn").style.display = "none";
+          return;
+        }
+        demoMe = Math.min(100, demoMe + 3);
+      }
+      document.getElementById("runners-layer").innerHTML = `
+        <div class="runner" style="left:22%;bottom:${10 + demoMe * 1.55}px;"><div class="name-tag">Ati ${demoMe}%</div><img src="runner_a.png" /></div>
+        <div class="runner" style="right:22%;bottom:${10 + demoBot * 1.55}px;"><div class="name-tag teamB">Bot ${demoBot}%</div><img src="runner_b.png" /></div>
+      `;
+
+      if (demoMe >= 100 || demoBot >= 100) {
+        isDemo = false; isHolding = false;
+        document.getElementById("hold-btn").disabled = true;
+        document.getElementById("result-box").style.display = "block";
+        document.getElementById("result-title").innerText = demoMe >= 100 ? "🏆 Yaalii Mo'atte! Amma 5 Birr n morkadhu!" : "💀 Bot si durse! Irra deebi'i.";
+        document.getElementById("go-wallet-btn").style.display = "none";
+      }
+    }, 130);
+  };
+
+  window.sendChat = () => {
+    if (!me) return alert("Dura seeni!");
+    const txt = document.getElementById("chat-input").value.trim();
+    if (!txt) return;
+    push(ref(db, "chat"), { name: me.name, text: txt });
+    document.getElementById("chat-input").value = "";
+  };
+
+  window.createChallenge = async () => {
+    if (!me) return alert("Dura seeni!");
+    const teamSize = Number(document.getElementById("game-mode").value);
+    const bet = Number(document.getElementById("bet-amount").value);
+    if (me.bonus < bet) return alert("Bonus Balance kee hin ga'u!");
+
+    const mRef = push(ref(db, "matches"));
+    const players = {};
+    players[me.id] = { id: me.id, name: me.name, team: "A", pos: 0, alive: true };
+
+    await set(mRef, {
+      teamSize, maxPlayers: teamSize * 2, bet,
+      status: "waiting", round: 1, scoreA: 0, scoreB: 0,
+      hostId: me.id, players, light: "green", redLocked: false, rewarded: false
+    });
+
+    const modeLabel = `${teamSize}v${teamSize}`;
+    push(ref(db, "chat"), {
+      name: me.name,
+      text: `⚔️ Morkii ${modeLabel} Step 5 (${bet} Birr/nama) uumeera! Seenaa wal-morkanna!`,
+      matchId: mRef.key, bet, modeLabel
+    });
+    switchTab("chat");
+  };
+
+  window.joinMatch = async (matchId, bet) => {
+    if (!me) return alert("Dura seeni!");
+    if (me.bonus < bet) return alert("Bonus Balance kee hin ga'u!");
+    const mRef = ref(db, "matches/" + matchId);
+    const snap = await get(mRef);
+    const m = snap.val();
+    if (!m || m.status !== "waiting") return alert("Morkiin kun guutameera ykn xumurameera!");
+
+    const pList = Object.values(m.players || {});
+    if (pList.some(p => p.id === me.id)) {
+      switchTab("game");
+      return;
+    }
+    if (pList.length >= m.maxPlayers) return alert("Morkiin kun guutameera!");
+
+    const teamACount = pList.filter(p => p.team === "A").length;
+    const teamBCount = pList.filter(p => p.team === "B").length;
+    const assignTeam = teamBCount <= teamACount ? "B" : "A";
+
+    await update(ref(db, `matches/${matchId}/players/${me.id}`), {
+      id: me.id, name: me.name, team: assignTeam, pos: 0, alive: true
+    });
+
+    const updatedSnap = await get(mRef);
+    const updatedM = updatedSnap.val();
+    const allPlayers = Object.values(updatedM.players || {});
+
+    if (allPlayers.length >= updatedM.maxPlayers) {
+      for (const pl of allPlayers) {
+        const bSnap = await get(ref(db, "users/" + pl.id + "/bonus"));
+        await set(ref(db, "users/" + pl.id + "/bonus"), Math.max(0, (bSnap.val() || 0) - updatedM.bet));
+      }
+      await update(mRef, { status: "playing", round: 1, light: "green", redLocked: false });
+      startDollHostLoop(matchId);
+    }
+    switchTab("game");
+  };
+
+  function listenChat() {
+    onValue(ref(db, "chat"), (snap) => {
+      const box = document.getElementById("chat-box");
+      box.innerHTML = "";
+      snap.forEach((c) => {
+        const d = c.val();
+        const btn = d.matchId ? `<button class="chal-btn" onclick="joinMatch('${d.matchId}', ${d.bet})">⚔️ Seeni ${d.modeLabel || "1v1"} (${d.bet} Birr)</button>` : "";
+        box.innerHTML += `<div class="msg"><b>${d.name}:</b> ${d.text}${btn}</div>`;
+      });
+      box.scrollTop = box.scrollHeight;
+    });
+  }
+
+  function listenMatches() {
+    onValue(ref(db, "matches"), (snap) => {
+      snap.forEach((c) => {
+        const m = c.val();
+        if (m.players && m.players[me.id]) {
+          if (m.status === "waiting") {
+            const pArr = Object.values(m.players);
+            document.getElementById("waiting-room-box").style.display = "block";
+            document.getElementById("wait-count").innerText = `${pArr.length}/${m.maxPlayers}`;
+            document.getElementById("wait-players").innerHTML = pArr.map(p => `• ${p.name} (Garee ${p.team})`).join("<br>");
+          } else if (m.status === "playing" || m.status === "finished") {
+            document.getElementById("waiting-room-box").style.display = "none";
+            if (activeMatchId !== c.key && m.status === "playing") {
+              isDemo = false;
+              activeMatchId = c.key;
+              document.getElementById("lobby-card").style.display = "none";
+              document.getElementById("play-card").style.display = "block";
+              document.getElementById("result-box").style.display = "none";
+              document.getElementById("hold-btn").disabled = false;
+              document.getElementById("hud-mode").innerHTML = `🏆 ${m.teamSize}v${m.teamSize} Step <span id="ui-round">${m.round}</span>/5`;
+              startStepClock();
+            }
+            if (activeMatchId === c.key) syncMatchState(m);
+          }
+        }
+      });
+    });
+  }
+
+  function startStepClock() {
+    clearInterval(stepClock);
+    stepSeconds = 30;
+    document.getElementById("ui-timer").innerText = stepSeconds;
+    stepClock = setInterval(async () => {
+      if (!activeMatchId || isDemo || roundLocked) return;
+      stepSeconds--;
+      document.getElementById("ui-timer").innerText = Math.max(0, stepSeconds);
+      const snap = await get(ref(db, "matches/" + activeMatchId));
+      const m = snap.val();
+      if (stepSeconds <= 0 && m && m.hostId === me.id && m.status === "playing" && !roundLocked) {
+        const pArr = Object.values(m.players || {});
+        const maxA = Math.max(0, ...pArr.filter(p => p.team === "A").map(p => p.pos));
+        const maxB = Math.max(0, ...pArr.filter(p => p.team === "B").map(p => p.pos));
+        advanceStep(m, maxA >= maxB ? "A" : "B");
+      }
+    }, 1000);
+  }
+
+  function startDollHostLoop(matchId) {
+    const mRef = ref(db, "matches/" + matchId);
+    async function cycle() {
+      const snap = await get(mRef);
+      const m = snap.val();
+      if (!m || m.status !== "playing") return;
+
+      if (m.light === "green") {
+        await update(mRef, { light: "red", redLocked: false });
+        setTimeout(async () => { await update(mRef, { redLocked: true }); }, 800);
+        setTimeout(cycle, Math.floor(Math.random() * 2000) + 1500);
+      } else {
+        await update(mRef, { light: "green", redLocked: false });
+        setTimeout(cycle, Math.floor(Math.random() * 3000) + 1200);
+      }
+    }
+    setTimeout(cycle, 1500);
+  }
+
+  let lastLight = "";
+  let lastRound = 1;
+  function syncMatchState(m) {
+    const pArr = Object.values(m.players || {});
+    const meData = m.players[me.id];
+
+    if (m.round !== lastRound) {
+      lastRound = m.round;
+      stepSeconds = 30;
+    }
+
+    const rEl = document.getElementById("ui-round");
+    if (rEl) rEl.innerText = m.round;
+    document.getElementById("sc-a").innerText = m.scoreA;
+    document.getElementById("sc-b").innerText = m.scoreB;
+
+    if (m.light !== lastLight) {
+      lastLight = m.light;
+      const doll = document.getElementById("doll");
+      const bar = document.getElementById("light-bar");
+      const arena = document.getElementById("arena");
+      if (m.light === "green") {
+        doll.classList.remove("front");
+        bar.innerText = "🟢 DEEMI! (GREEN LIGHT)";
+        bar.classList.remove("red");
+        arena.classList.remove("red-mode");
+        playVoice("deemi");
+      } else {
+        doll.classList.add("front");
+        bar.innerText = "🔴 DHAABBADHU! (RED LIGHT)";
+        bar.classList.add("red");
+        arena.classList.add("red-mode");
+        playVoice("dhaabbadhu");
+      }
+    }
+
+    const teamA = pArr.filter(p => p.team === "A");
+    const teamB = pArr.filter(p => p.team === "B");
+    let html = "";
+    teamA.forEach((p, idx) => {
+      const leftPct = teamA.length === 1 ? 20 : (6 + idx * 23);
+      html += `<div class="runner ${p.alive ? "" : "dead"}" style="left:${leftPct}%;bottom:${10 + p.pos * 1.55}px;"><div class="name-tag">${p.name.slice(0,6)} ${p.pos}%</div><img src="runner_a.png" /></div>`;
+    });
+    teamB.forEach((p, idx) => {
+      const leftPct = teamB.length === 1 ? 64 : (53 + idx * 23);
+      html += `<div class="runner ${p.alive ? "" : "dead"}" style="left:${leftPct}%;bottom:${10 + p.pos * 1.55}px;"><div class="name-tag teamB">${p.name.slice(0,6)} ${p.pos}%</div><img src="runner_b.png" /></div>`;
+    });
+    document.getElementById("runners-layer").innerHTML = html;
+
+    if (m.status === "finished") {
+      const winTeam = m.scoreA > m.scoreB ? "A" : "B";
+      const wonMatch = meData.team === winTeam;
+      const totalPot = m.bet * m.maxPlayers;
+      const netTeamPrize = totalPot * 0.80;
+      const myShare = netTeamPrize / m.teamSize;
+      finishMatch(wonMatch, myShare, m.scoreA, m.scoreB);
+      return;
+    }
+
+    if (m.light === "red" && m.redLocked && isHolding && meData.alive) {
+      isHolding = false;
+      update(ref(db, `matches/${activeMatchId}/players/${me.id}`), { alive: false });
+    }
+
+    if (m.hostId === me.id && !roundLocked) {
+      const aliveA = teamA.some(p => p.alive);
+      const aliveB = teamB.some(p => p.alive);
+      const finishedA = teamA.some(p => p.pos >= 100);
+      const finishedB = teamB.some(p => p.pos >= 100);
+
+      if (!aliveA && !aliveB) {
+        roundLocked = true;
+        document.getElementById("round-banner").innerText = "🔄 Gareen lamaanuu du'aniiru! Step kun irra deebi'ama...";
+        setTimeout(async () => {
+          const resetUpdates = { light: "green", redLocked: false };
+          pArr.forEach(p => {
+            resetUpdates[`players/${p.id}/pos`] = 0;
+            resetUpdates[`players/${p.id}/alive`] = true;
+          });
+          await update(ref(db, "matches/" + activeMatchId), resetUpdates);
+          stepSeconds = 30;
+          document.getElementById("round-banner").innerText = "";
+          roundLocked = false;
+        }, 1400);
+      } else if (finishedA || !aliveB) {
+        advanceStep(m, "A");
+      } else if (finishedB || !aliveA) {
+        advanceStep(m, "B");
+      }
+    }
+  }
+
+  async function advanceStep(m, winTeam) {
+    roundLocked = true;
+    const newScoreA = m.scoreA + (winTeam === "A" ? 1 : 0);
+    const newScoreB = m.scoreB + (winTeam === "B" ? 1 : 0);
+    document.getElementById("round-banner").innerText = `⭐ Step ${m.round}ffaa Garee ${winTeam} mo'ateera!`;
+
+    setTimeout(async () => {
+      const pArr = Object.values(m.players || {});
+      if (m.round >= 5 || newScoreA >= 3 || newScoreB >= 3) {
+        const finalWinTeam = newScoreA > newScoreB ? "A" : "B";
+        const winners = pArr.filter(p => p.team === finalWinTeam);
+        const totalPot = m.bet * m.maxPlayers;
+        const netTotal = totalPot * 0.80;
+        const perPlayerPrize = netTotal / m.teamSize;
+
+        if (!m.rewarded) {
+          await update(ref(db, "matches/" + activeMatchId), {
+            scoreA: newScoreA, scoreB: newScoreB, status: "finished", rewarded: true
+          });
+
+          for (const w of winners) {
+            const wBalRef = ref(db, "users/" + w.id + "/bonus");
+            const wSnap = await get(wBalRef);
+            await set(wBalRef, (wSnap.val() || 0) + perPlayerPrize);
+          }
+
+          const winnerNames = winners.map(w => w.name).join(" & ");
+          await set(ref(db, "ticker"), `🏆 Garee ${finalWinTeam} (${winnerNames}) amma ${netTotal} Birr mo'ataniiru!`);
+
+          await notifyTelegramText(
+            TG_GROUP_ID,
+            `🏆 <b>BAGA GAMMADDAN! MO'ATAA HAARAA (${m.teamSize}v${m.teamSize})</b>\n\n` +
+            `👤 Mo'attoota: <b>${winnerNames}</b>\n` +
+            `💰 Badhaasa Walii-galaa: <b>${netTotal} Birr</b> (${perPlayerPrize} Birr/nama)\n` +
+            `🎮 Tapha: Deemi Dhaabbadhu (Step 5)`
+          );
+
+          await notifyTelegramText(
+            TG_ADMIN_ID,
+            `🏆 <b>MORKIIN XUMURAMEERA (${m.teamSize}v${m.teamSize})</b>\n` +
+            `👤 Mo'attoota: <b>${winnerNames}</b>\n` +
+            `💵 Badhaasa Dashboard Irratti Dabalamte: <b>${perPlayerPrize} Birr / nama</b>`
+          );
+        }
+      } else {
+        const nextUpdates = {
+          round: m.round + 1, scoreA: newScoreA, scoreB: newScoreB, light: "green", redLocked: false
+        };
+        pArr.forEach(p => {
+          nextUpdates[`players/${p.id}/pos`] = 0;
+          nextUpdates[`players/${p.id}/alive`] = true;
+        });
+        await update(ref(db, "matches/" + activeMatchId), nextUpdates);
+        stepSeconds = 30;
+      }
+      document.getElementById("round-banner").innerText = "";
+      roundLocked = false;
+    }, 1500);
+  }
+
+  function playVoice(type) {
+    const audio = document.getElementById("snd-" + type);
+    audio.currentTime = 0;
+    audio.play().catch(() => {});
+  }
+
+  window.startHold = (e) => {
+    if (e) e.preventDefault();
+    if (!activeMatchId || isHolding) return;
+    isHolding = true;
+    if (isDemo) return;
+    clearInterval(moveTimer);
+    moveTimer = setInterval(async () => {
+      if (!isHolding) return;
+      const pRef = ref(db, `matches/${activeMatchId}/players/${me.id}`);
+      const snap = await get(pRef);
+      const p = snap.val();
+      if (!p || !p.alive) return;
+      await update(pRef, { pos: Math.min(100, p.pos + 3) });
+    }, 130);
+  };
+
+  window.stopHold = (e) => {
+    if (e) e.preventDefault();
+    isHolding = false;
+    if (!isDemo) clearInterval(moveTimer);
+  };
+
+  function finishMatch(won, prize, scA, scB) {
+    isHolding = false;
+    clearInterval(moveTimer);
+    clearInterval(stepClock);
+    document.getElementById("hold-btn").disabled = true;
+    document.getElementById("result-box").style.display = "block";
+    if (won) {
+      document.getElementById("result-title").innerText = `🏆 GAREEN KEE MO'ATEERA (${scA} - ${scB})! +${prize} Birr Dashboard kee irratti dabalameera!`;
+      document.getElementById("go-wallet-btn").style.display = "block";
+    } else {
+      document.getElementById("result-title").innerText = `💀 GAREEN KEE MO'AMEERA (${scA} - ${scB})`;
+      document.getElementById("go-wallet-btn").style.display = "none";
+    }
+  }
+
+  window.exitRoom = () => {
+    activeMatchId = null;
+    isDemo = false;
+    clearTimeout(demoTimer);
+    clearInterval(moveTimer);
+    clearInterval(stepClock);
+    document.getElementById("play-card").style.display = "none";
+    document.getElementById("lobby-card").style.display = "block";
+  };
+
+  window.withdrawFromBalance = async () => {
+    if (!me) return alert("Dura seeni!");
+    const amt = Number(document.getElementById("wd-amt").value);
+    if (amt < 5 || amt > me.bonus) return alert(`Balance kee (${me.bonus} Birr) keessaa yoo xiqqaate 5 Birr baafachuu dandeessa!`);
+
+    await set(ref(db, "users/" + me.id + "/bonus"), me.bonus - amt);
+
+    await push(ref(db, "payouts"), { name: me.name, phone: me.phone, amount: amt, status: "unpaid", time: Date.now() });
+    await notifyTelegramText(
+      TG_ADMIN_ID,
+      `💸 <b>GAAFFII WITHDRAWAL (DASHBOARD)</b>\n` +
+      `👤 Maqaa: <b>${me.name}</b>\n` +
+      `📱 Telebirr: <code>${me.phone}</code>\n` +
+      `💵 Ergamu: <b>${amt} Birr</b>\n` +
+      `⚡ USSD: <code>*127*1*1*${me.phone}*${amt}#</code>`
+    );
+
+    const msg = `Ani ${me.name} (Telebirr: ${me.phone}) Dashboard koo irraa ${amt} Birr baafachuu barbaada.`;
+    window.location.href = `sms:${ADMIN_PHONE}?body=${encodeURIComponent(msg)}`;
+  };
+
+  window.uploadDeposit = async () => {
+    if (!me) return alert("Dura seeni!");
+    const amt = Number(document.getElementById("dep-amt").value);
+    const txid = document.getElementById("dep-txid").value.trim();
+    const file = document.getElementById("dep-file").files[0];
+    if (amt < 5 || !txid || !file) return alert("Hanga Birrii (5+), Transaction ID fi Screenshot galchi!");
+
+    await notifyTelegramPhoto(
+      TG_ADMIN_ID,
+      file,
+      `📥 <b>DEPOSIT HAARAA (DEEMI DHAABBADHU)</b>\n` +
+      `👤 Maqaa: <b>${me.name}</b>\n` +
+      `📱 Telebirr: <code>${me.id}</code>\n` +
+      `💵 Hanga: <b>${amt} Birr</b>\n` +
+      `🧾 TxID: <code>${txid}</code>\n` +
+      `🔗 Admin Link: ${window.location.origin}${window.location.pathname}?admin=true`
+    );
+
+    await push(ref(db, "deposits"), { userId: me.id, name: me.name, amount: amt, txid, status: "pending" });
+    alert("Screenshot fi Transaction ID gara Telegram Admin ergameera! Yeroo mirkanaa'u Bonus Balance kee irratti ni dabalama.");
+  };
+
+  window.unlockAdmin = () => {
+    if (document.getElementById("admin-pass-input").value !== ADMIN_PASS) return alert("Password dogoggoraa!");
+    document.getElementById("admin-login-box").style.display = "none";
+    document.getElementById("admin-content").style.display = "block";
+
+    onValue(ref(db, "payouts"), (snap) => {
+      const pDiv = document.getElementById("admin-payouts");
+      pDiv.innerHTML = "";
+      snap.forEach((c) => {
+        const p = c.val();
+        if (p.status === "unpaid") {
+          pDiv.innerHTML += `
+            <div class="card" style="border-color:#f59e0b;">
+              <b>🏆 ${p.name} (${p.phone})</b><br>
+              Kaffalamu: <b style="color:#fbbf24;">${p.amount} Birr</b>
+              <button class="btn-gold" onclick="fastPayTelebirr('${p.phone}', ${p.amount})">⚡ Kaffali (*127# Telebirr)</button>
+              <button class="btn-gray" onclick="markPaid('${c.key}')">✅ Kaffalameera (Cufi)</button>
+            </div>`;
+        }
+      });
+    });
+
+    onValue(ref(db, "deposits"), (snap) => {
+      const div = document.getElementById("admin-deposits");
+      div.innerHTML = "";
+      snap.forEach((c) => {
+        const d = c.val();
+        if (d.status === "pending") {
+          div.innerHTML += `<div class="card"><b>${d.name} (${d.userId})</b> - ${d.amount} Birr<br><span style="color:#fbbf24;">TxID: ${d.txid || "N/A"}</span><br><small style="color:#9ca3af;">(Screenshot Telegram kee irratti ergameera)</small><button class="btn-green" onclick="approveDep('${c.key}', '${d.userId}', ${d.amount})">✅ Approve (+${d.amount} Birr)</button></div>`;
+        }
+      });
+    });
+  };
+
+  window.fastPayTelebirr = (phone, amt) => {
+    const localPhone = phone.startsWith("+251") ? "0" + phone.slice(4) : phone;
+    const ussd = `*127*1*1*${localPhone}*${amt}#`;
+    window.location.href = `tel:${encodeURIComponent(ussd)}`;
+  };
+
+  window.markPaid = async (payoutId) => {
+    await update(ref(db, "payouts/" + payoutId), { status: "paid" });
+    alert("Kaffaltiin cufameera!");
+  };
+
+  window.approveDep = async (depId, userId, amt) => {
+    const uRef = ref(db, "users/" + userId);
+    const snap = await get(uRef);
+    const uData = snap.val() || { bonus: 0 };
+    await update(uRef, { bonus: (uData.bonus || 0) + amt });
+
+    if (uData.refBy) {
+      const refUserRef = ref(db, "users/" + uData.refBy + "/bonus");
+      const rSnap = await get(refUserRef);
+      await set(refUserRef, (rSnap.val() || 0) + 2);
+    }
+
+    await update(ref(db, "deposits/" + depId), { status: "approved" });
+    alert("Bonus mirkanaa'eera!");
+  };
+</script>
+</body>
+</html>
